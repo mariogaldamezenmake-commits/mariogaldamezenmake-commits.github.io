@@ -1,0 +1,281 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { getCollection, render } from 'astro:content';
+import { getTipoColor } from '../../lib/tipos';
+
+export async function getStaticPaths() {
+  const recetas = (await getCollection('recetas')).filter(r => !r.data.draft);
+  return recetas.map(r => ({ params: { slug: r.id }, props: { receta: r } }));
+}
+
+const { receta } = Astro.props;
+const { Content } = await render(receta);
+
+const color = getTipoColor(receta.data.tipo);
+
+const all = (await getCollection('recetas')).filter(r => !r.data.draft);
+const related = all
+  .filter(r => r.id !== receta.id && r.data.tipo === receta.data.tipo)
+  .slice(0, 3);
+
+const slugs = all.map(r => r.id);
+
+// datos para el JSON-LD de receta
+function getSection(body: string, heading: string): string {
+  const re = new RegExp(`## ${heading}\\n([\\s\\S]*?)(?:\\n## |$)`);
+  const m = body.match(re);
+  return m ? m[1].trim() : '';
+}
+const body = receta.body ?? '';
+const ingredientes = getSection(body, 'Ingredientes principales')
+  .split('\n')
+  .map(l => l.replace(/^-\s*/, '').trim())
+  .filter(Boolean);
+const tecnica = getSection(body, 'Técnica');
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Recipe',
+  name: receta.data.title,
+  author: { '@type': 'Organization', name: 'KitchenBangerzz' },
+  recipeCategory: receta.data.tipo,
+  keywords: `${receta.data.adjetivo}, cocina con música, kitchenbangerzz`,
+  recipeIngredient: ingredientes,
+  ...(tecnica && {
+    recipeInstructions: [{ '@type': 'HowToStep', text: tecnica }],
+  }),
+  inLanguage: 'es',
+};
+---
+
+<Layout title={receta.data.title} description={`Receta de ${receta.data.title} — KitchenBangerzz`}>
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} is:inline />
+
+  <div class="max-w-2xl mx-auto px-6 py-14">
+
+    <!-- breadcrumb -->
+    <nav class="flex items-center gap-2 text-xs font-mono text-[#777770] mb-10">
+      <a href="/" class="hover:text-[#FFD600] transition-colors">inicio</a>
+      <span>/</span>
+      <a href="/recetas" class="hover:text-[#FFD600] transition-colors">recetas</a>
+      <span>/</span>
+      <span class="text-[#F0EDD8]">{receta.data.title.toLowerCase()}</span>
+    </nav>
+
+    <!-- header -->
+    <div class="mb-10">
+      <div class="flex items-center gap-3 mb-4">
+        <span
+          class="text-xs font-mono uppercase tracking-widest px-2.5 py-1 rounded-sm"
+          style={`color: ${color}; background-color: ${color}20`}
+        >
+          {receta.data.tipo}
+        </span>
+        <span class="text-xs font-mono text-[#777770]">·</span>
+        <span class="text-xs font-mono text-[#777770]">{receta.data.dificultad}</span>
+      </div>
+
+      <h1 class="font-bold text-4xl sm:text-5xl text-[#F0EDD8] leading-tight mb-3">
+        {receta.data.title}
+      </h1>
+
+      <p class="font-mono text-[#FFD600] text-sm tracking-widest uppercase">
+        {receta.data.adjetivo}
+      </p>
+
+      {receta.data.spotify && (
+        <div class="mt-5">
+          <iframe
+            src={`https://open.spotify.com/embed/track/${receta.data.spotify}?utm_source=generator`}
+            width="100%"
+            height="80"
+            frameborder="0"
+            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+            loading="lazy"
+            style="border-radius: 6px;"
+          ></iframe>
+        </div>
+      )}
+
+      <!-- modo cocina: mantiene la pantalla encendida (solo aparece si el navegador lo soporta) -->
+      <button
+        id="modo-cocina"
+        class="hidden mt-5 items-center gap-2 border border-[#2A2A2A] hover:border-[#FFD600]/40 px-4 py-2 rounded-sm transition-all cursor-pointer font-mono text-xs text-[#777770]"
+      >
+        <span id="modo-cocina-dot" class="w-2 h-2 rounded-full bg-[#2A2A2A] transition-colors"></span>
+        <span id="modo-cocina-label">modo cocina: pantalla siempre encendida</span>
+      </button>
+    </div>
+
+    <!-- recipe content -->
+    <div class="prose-banger">
+      <Content />
+    </div>
+
+    <!-- instagram link -->
+    {receta.data.instagram && (
+      <div class="mt-12 border-t border-[#2A2A2A] pt-8">
+        <a
+          href={receta.data.instagram}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="flex items-center gap-3 border border-[#2A2A2A] hover:border-[#FFD600]/40 px-6 py-3 rounded-sm transition-all group w-fit"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-[#777770] group-hover:text-[#FFD600] transition-colors">
+            <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
+            <circle cx="12" cy="12" r="4"/>
+            <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
+          </svg>
+          <span class="font-mono text-sm text-[#777770] group-hover:text-[#FFD600] transition-colors">
+            ver el reel en Instagram →
+          </span>
+        </a>
+      </div>
+    )}
+
+    <!-- random button -->
+    <div class="mt-12 pt-8 border-t border-[#2A2A2A] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div>
+        <p class="text-[#777770] font-mono text-xs uppercase tracking-widest">¿más bangers?</p>
+      </div>
+      <button
+        id="banger-btn"
+        data-slugs={JSON.stringify(slugs)}
+        class="bg-[#FFD600] text-[#0D0D0D] font-bold px-6 py-2.5 text-xs uppercase tracking-widest hover:bg-[#F5C800] active:scale-95 transition-all cursor-pointer rounded-sm"
+      >
+        Dame otro banger →
+      </button>
+    </div>
+
+    <!-- related -->
+    {related.length > 0 && (
+      <div class="mt-12">
+        <h2 class="font-bold text-lg text-[#F0EDD8] mb-6">
+          Más de <span style={`color: ${color}`}>{receta.data.tipo}</span>
+        </h2>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          {related.map(r => (
+            <a
+              href={`/receta/${r.id}`}
+              class="border border-[#2A2A2A] hover:border-[#FFD600]/40 p-4 rounded-sm transition-all group block"
+            >
+              <span class="text-xs font-mono text-[#777770] group-hover:text-[#FFD600] transition-colors block mb-1">
+                {r.data.adjetivo}
+              </span>
+              <span class="font-semibold text-[#F0EDD8] text-sm group-hover:text-[#FFD600] transition-colors">
+                {r.data.title}
+              </span>
+            </a>
+          ))}
+        </div>
+      </div>
+    )}
+
+  </div>
+</Layout>
+
+<style>
+  .prose-banger :global(h2) {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #F0EDD8;
+    margin-top: 2rem;
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid #2A2A2A;
+    font-family: 'Space Grotesk', sans-serif;
+  }
+  .prose-banger :global(ul) {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.85rem;
+    color: #F0EDD8;
+  }
+  .prose-banger :global(ul li) {
+    padding: 0.35rem 0;
+    border-bottom: 1px solid #1E1E1E;
+    color: #F0EDD8;
+  }
+  .prose-banger :global(ul li::before) {
+    content: '— ';
+    color: #FFD600;
+  }
+  .prose-banger :global(p) {
+    font-size: 0.9rem;
+    line-height: 1.7;
+    color: #C8C4B0;
+    margin-top: 0.75rem;
+  }
+  .prose-banger :global(hr) {
+    border: none;
+    border-top: 1px solid #2A2A2A;
+    margin: 1.5rem 0;
+  }
+</style>
+
+<script>
+  let wakeLock: WakeLockSentinel | null = null;
+
+  async function releaseWakeLock() {
+    if (wakeLock) {
+      try { await wakeLock.release(); } catch {}
+      wakeLock = null;
+    }
+  }
+
+  document.addEventListener('astro:before-swap', releaseWakeLock);
+
+  document.addEventListener('astro:page-load', () => {
+    // botón "dame otro banger"
+    const btn = document.getElementById('banger-btn') as HTMLButtonElement | null;
+    if (btn && btn.dataset.slugs && !btn.dataset.bound) {
+      btn.dataset.bound = '1';
+      const slugs: string[] = JSON.parse(btn.dataset.slugs);
+      btn.addEventListener('click', () => {
+        const current = window.location.pathname.split('/').filter(Boolean).pop();
+        const others = slugs.filter(s => s !== current);
+        if (!others.length) return;
+        const slug = others[Math.floor(Math.random() * others.length)];
+        window.location.href = `/receta/${slug}`;
+      });
+    }
+
+    // modo cocina (Screen Wake Lock API)
+    const cocina = document.getElementById('modo-cocina') as HTMLButtonElement | null;
+    if (!cocina || cocina.dataset.bound || !('wakeLock' in navigator)) return;
+    cocina.dataset.bound = '1';
+    cocina.classList.remove('hidden');
+    cocina.classList.add('flex');
+
+    const dot = document.getElementById('modo-cocina-dot');
+    const label = document.getElementById('modo-cocina-label');
+
+    function paint(active: boolean) {
+      if (dot) dot.style.backgroundColor = active ? '#FFD600' : '#2A2A2A';
+      if (label) label.textContent = active
+        ? 'modo cocina activado — la pantalla no se apaga'
+        : 'modo cocina: pantalla siempre encendida';
+      if (cocina) cocina.style.borderColor = active ? 'rgba(255, 214, 0, 0.4)' : '';
+    }
+
+    cocina.addEventListener('click', async () => {
+      if (wakeLock) {
+        await releaseWakeLock();
+        paint(false);
+        return;
+      }
+      try {
+        wakeLock = await navigator.wakeLock.request('screen');
+        paint(true);
+        wakeLock.addEventListener('release', () => {
+          wakeLock = null;
+          paint(false);
+        });
+      } catch {
+        paint(false);
+      }
+    });
+  });
+</script>

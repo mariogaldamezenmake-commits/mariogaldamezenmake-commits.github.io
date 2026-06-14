@@ -1,0 +1,62 @@
+---
+interface Props {
+  size?: number;
+}
+const { size = 260 } = Astro.props;
+---
+
+<div class="vinyl-wrap relative inline-block cursor-pointer select-none" style={`width:${size}px;height:${size}px`} id="vinyl">
+  <svg
+    viewBox="0 0 200 200"
+    xmlns="http://www.w3.org/2000/svg"
+    class="vinyl-spinning w-full h-full"
+    id="vinyl-svg"
+  >
+    <!-- outer vinyl -->
+    <circle cx="100" cy="100" r="98" fill="#111111" stroke="#2A2A2A" stroke-width="1"/>
+
+    <!-- groove rings -->
+    <circle cx="100" cy="100" r="90" fill="none" stroke="#1E1E1E" stroke-width="0.8"/>
+    <circle cx="100" cy="100" r="82" fill="none" stroke="#1E1E1E" stroke-width="0.8"/>
+    <circle cx="100" cy="100" r="74" fill="none" stroke="#1E1E1E" stroke-width="0.8"/>
+    <circle cx="100" cy="100" r="66" fill="none" stroke="#1E1E1E" stroke-width="0.8"/>
+    <circle cx="100" cy="100" r="58" fill="none" stroke="#222222" stroke-width="1"/>
+    <circle cx="100" cy="100" r="50" fill="none" stroke="#222222" stroke-width="0.8"/>
+    <circle cx="100" cy="100" r="42" fill="none" stroke="#1E1E1E" stroke-width="0.8"/>
+
+    <!-- label area -->
+    <circle cx="100" cy="100" r="35" fill="#FFD600"/>
+
+    <!-- label inner detail -->
+    <circle cx="100" cy="100" r="28" fill="#F5C800" opacity="0.5"/>
+
+    <!-- logo text on label -->
+    <text x="100" y="96" text-anchor="middle" font-family="'Space Grotesk', sans-serif" font-weight="700" font-size="7" fill="#0D0D0D" letter-spacing="0.5">
+      KITCHEN
+    </text>
+    <text x="100" y="107" text-anchor="middle" font-family="'Space Grotesk', sans-serif" font-weight="700" font-size="7" fill="#0D0D0D" letter-spacing="0.5">
+      BANGERZZ
+    </text>
+
+    <!-- center hole -->
+    <circle cx="100" cy="100" r="4" fill="#0D0D0D"/>
+
+    <!-- shine arc -->
+    <path d="M 60 60 A 55 55 0 0 1 140 60" fill="none" stroke="white" stroke-width="1.5" opacity="0.06" stroke-linecap="round"/>
+  </svg>
+</div>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const vinyl = document.getElementById('vinyl');
+    const vinylSvg = document.getElementById('vinyl-svg');
+    if (!vinyl || !vinylSvg || vinyl.dataset.bound) return;
+    vinyl.dataset.bound = '1';
+    let paused = false;
+
+    vinyl.addEventListener('click', () => {
+      paused = !paused;
+      vinylSvg.classList.toggle('vinyl-paused', paused);
+    });
+  });
+</script>

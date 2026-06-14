@@ -1,0 +1,50 @@
+---
+// Layout aparte para las páginas de ChoPPer: misma web, otra marca.
+// noindex a propósito — son páginas de soporte (URL pública para Google Play),
+// no contenido del canal.
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+const { title, description = 'ChoPPer — une tus vídeos y borra los tramos muertos automáticamente.' } = Astro.props;
+---
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content={description} />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>{title} — ChoPPer</title>
+  <meta name="theme-color" content="#0D0D0D" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <nav class="border-b border-[#2A2A2A] px-6 py-4 flex items-center justify-between">
+    <a href="/chopper" class="flex items-center gap-2">
+      <span class="font-bold text-lg tracking-tight">
+        <span class="text-[#FF6D3B]">Cho</span><span class="text-[#F0EDD8]">PP</span><span class="text-[#1FB89B]">er</span>
+      </span>
+    </a>
+    <a href="/chopper/privacidad" class="text-[#777770] hover:text-[#F0EDD8] transition-colors font-mono text-sm">
+      privacidad
+    </a>
+  </nav>
+
+  <main class="flex-1">
+    <slot />
+  </main>
+
+  <footer class="border-t border-[#2A2A2A] px-6 py-8 mt-16">
+    <p class="text-[#777770] text-sm font-mono text-center">
+      ChoPPer — todo en tu móvil. <span class="text-[#1FB89B]">Nada sube a internet.</span>
+    </p>
+  </footer>
+
+</body>
+</html>

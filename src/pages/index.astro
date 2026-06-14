@@ -1,0 +1,150 @@
+---
+import Layout from '../layouts/Layout.astro';
+import RecipeCard from '../components/RecipeCard.astro';
+import VinylSpinner from '../components/VinylSpinner.astro';
+import { getCollection } from 'astro:content';
+import { statSync } from 'node:fs';
+
+const recetas = (await getCollection('recetas')).filter(r => !r.data.draft);
+
+// lo último que entró al archivo, por fecha real del archivo
+const recientes = [...recetas]
+  .sort((a, b) => {
+    const ma = a.filePath ? statSync(a.filePath).mtimeMs : 0;
+    const mb = b.filePath ? statSync(b.filePath).mtimeMs : 0;
+    return mb - ma;
+  })
+  .slice(0, 6);
+
+const slugs = recetas.map(r => r.id);
+const tipos = new Set(recetas.map(r => r.data.tipo));
+
+function getIngredientes(body: string): string[] {
+  const match = body.match(/## Ingredientes principales\n([\s\S]*?)(?:\n## |$)/);
+  if (!match) return [];
+  return match[1]
+    .split('\n')
+    .map(l => l.replace(/^-\s*/, '').trim())
+    .filter(Boolean);
+}
+---
+
+<Layout>
+  <!-- HERO -->
+  <section class="min-h-[88vh] flex flex-col lg:flex-row items-center justify-center gap-12 lg:gap-20 px-6 py-16 max-w-6xl mx-auto">
+
+    <!-- left: text -->
+    <div class="flex-1 max-w-lg">
+      <p class="text-[#777770] font-mono text-sm uppercase tracking-widest mb-6">
+        @kitchenbangerzz
+      </p>
+      <h1 class="text-5xl sm:text-6xl font-bold leading-tight text-[#F0EDD8] mb-4">
+        Enciende<br/>
+        <span class="text-[#FFD600]">la vitro</span><br/>
+        y al lío.
+      </h1>
+      <p class="text-[#777770] font-mono text-sm leading-relaxed mb-10 max-w-xs">
+        Cocina con música.<br/>
+        Sin nicho. Sin guión.<br/>
+        Solo bangerzz. :)
+      </p>
+
+      <div class="flex flex-col sm:flex-row gap-4">
+        <button
+          id="banger-btn"
+          data-slugs={JSON.stringify(slugs)}
+          class="bg-[#FFD600] text-[#0D0D0D] font-bold px-8 py-3.5 text-sm uppercase tracking-widest hover:bg-[#F5C800] active:scale-95 transition-all cursor-pointer rounded-sm"
+        >
+          Dame un banger →
+        </button>
+        <a
+          href="/recetas"
+          class="border border-[#2A2A2A] text-[#F0EDD8] font-mono px-8 py-3.5 text-sm hover:border-[#FFD600]/40 hover:text-[#FFD600] transition-all text-center rounded-sm"
+        >
+          ver todas
+        </a>
+      </div>
+
+      <p class="text-[#55554E] font-mono text-xs mt-10">
+        {recetas.length} recetas · {tipos.size} tipos · 0 guiones
+      </p>
+    </div>
+
+    <!-- right: vinyl -->
+    <div class="flex-shrink-0 opacity-90">
+      <VinylSpinner size={280} />
+      <p class="text-[#777770] text-xs font-mono text-center mt-4">click para pausar</p>
+    </div>
+
+  </section>
+
+  <!-- DIVIDER -->
+  <div class="border-t border-[#2A2A2A] mx-6"></div>
+
+  <!-- LO ÚLTIMO -->
+  <section class="max-w-5xl mx-auto px-6 py-16">
+    <div class="flex items-center justify-between mb-10">
+      <h2 class="font-bold text-2xl text-[#F0EDD8]">
+        Lo último
+      </h2>
+      <a href="/recetas" class="text-sm font-mono text-[#777770] hover:text-[#FFD600] transition-colors">
+        ver todo ({recetas.length}) →
+      </a>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      {recientes.map(receta => {
+        const ingredientes = getIngredientes(receta.body ?? '');
+        return (
+          <RecipeCard
+            title={receta.data.title}
+            tipo={receta.data.tipo}
+            adjetivo={receta.data.adjetivo}
+            dificultad={receta.data.dificultad}
+            ingredientes={ingredientes}
+            slug={receta.id}
+          />
+        );
+      })}
+    </div>
+  </section>
+
+  <!-- INSTAGRAM CTA -->
+  <section class="border-t border-[#2A2A2A] bg-[#0F0F0F]">
+    <div class="max-w-5xl mx-auto px-6 py-16 flex flex-col sm:flex-row items-center justify-between gap-8">
+      <div>
+        <h2 class="font-bold text-2xl text-[#F0EDD8] mb-2">Los reels en Instagram</h2>
+        <p class="text-[#777770] font-mono text-sm">Vista cenital. Solo manos. Siempre con música.</p>
+      </div>
+      <a
+        href="https://www.instagram.com/kitchenbangerzz"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="flex items-center gap-3 border border-[#2A2A2A] hover:border-[#FFD600]/40 px-6 py-3 rounded-sm transition-all group whitespace-nowrap"
+      >
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-[#777770] group-hover:text-[#FFD600] transition-colors">
+          <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
+          <circle cx="12" cy="12" r="4"/>
+          <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
+        </svg>
+        <span class="font-mono text-sm text-[#777770] group-hover:text-[#FFD600] transition-colors">
+          @kitchenbangerzz
+        </span>
+      </a>
+    </div>
+  </section>
+</Layout>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const btn = document.getElementById('banger-btn') as HTMLButtonElement | null;
+    if (!btn || !btn.dataset.slugs || btn.dataset.bound) return;
+    btn.dataset.bound = '1';
+    const slugs: string[] = JSON.parse(btn.dataset.slugs);
+    btn.addEventListener('click', () => {
+      if (!slugs.length) return;
+      const slug = slugs[Math.floor(Math.random() * slugs.length)];
+      window.location.href = `/receta/${slug}`;
+    });
+  });
+</script>

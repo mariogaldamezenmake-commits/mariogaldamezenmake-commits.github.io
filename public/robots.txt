@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://mariogaldamezenmake-commits.github.io/sitemap.xml

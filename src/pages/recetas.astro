@@ -1,0 +1,172 @@
+---
+import Layout from '../layouts/Layout.astro';
+import RecipeCard from '../components/RecipeCard.astro';
+import { getCollection } from 'astro:content';
+import { getTipoColor } from '../lib/tipos';
+
+const recetas = (await getCollection('recetas')).filter(r => !r.data.draft);
+const sorted = [...recetas].sort((a, b) => a.data.title.localeCompare(b.data.title, 'es'));
+
+const tipos = ['todo', ...new Set(sorted.map(r => r.data.tipo).sort())];
+const slugs = recetas.map(r => r.id);
+
+function getIngredientes(body: string): string[] {
+  const match = body.match(/## Ingredientes principales\n([\s\S]*?)(?:\n## |$)/);
+  if (!match) return [];
+  return match[1]
+    .split('\n')
+    .map(l => l.replace(/^-\s*/, '').trim())
+    .filter(Boolean);
+}
+---
+
+<Layout title="Recetas" description="Todas las recetas de KitchenBangerzz — archivo completo.">
+  <div class="max-w-5xl mx-auto px-6 py-14">
+
+    <!-- header -->
+    <div class="mb-10">
+      <h1 class="font-bold text-4xl text-[#F0EDD8] mb-2">El archivo</h1>
+      <p class="text-[#777770] font-mono text-sm">{recetas.length} recetas — y contando.</p>
+    </div>
+
+    <!-- controls -->
+    <div class="flex flex-col sm:flex-row gap-4 mb-8">
+      <!-- filter pills -->
+      <div class="flex flex-wrap gap-2" id="filter-pills">
+        {tipos.map(tipo => (
+          <button
+            data-tipo={tipo}
+            style={tipo !== 'todo' ? `--pill-color: ${getTipoColor(tipo)}` : undefined}
+            class={`filter-pill font-mono text-xs px-4 py-1.5 rounded-sm border transition-all cursor-pointer ${
+              tipo === 'todo' ? 'pill-active' : ''
+            }`}
+          >
+            {tipo}
+          </button>
+        ))}
+      </div>
+
+      <!-- search -->
+      <input
+        type="search"
+        id="search-input"
+        placeholder="buscar plato o ingrediente..."
+        class="ml-auto bg-[#161616] border border-[#2A2A2A] text-[#F0EDD8] placeholder-[#777770] font-mono text-sm px-4 py-1.5 rounded-sm focus:outline-none focus:border-[#FFD600]/40 w-full sm:w-64"
+      />
+    </div>
+
+    <!-- random button -->
+    <div class="mb-10">
+      <button
+        id="banger-btn"
+        data-slugs={JSON.stringify(slugs)}
+        class="bg-transparent border border-[#FFD600]/30 text-[#FFD600] font-mono text-xs px-5 py-2 hover:bg-[#FFD600]/5 transition-all cursor-pointer rounded-sm uppercase tracking-widest"
+      >
+        ↓ dame un banger aleatorio
+      </button>
+    </div>
+
+    <!-- grid -->
+    <div id="recipe-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      {sorted.map(receta => {
+        const ingredientes = getIngredientes(receta.body ?? '');
+        const haystack = [
+          receta.data.title,
+          receta.data.adjetivo,
+          ...ingredientes,
+        ].join(' ').toLowerCase();
+        return (
+          <div data-tipo={receta.data.tipo} data-search={haystack} class="recipe-item">
+            <RecipeCard
+              title={receta.data.title}
+              tipo={receta.data.tipo}
+              adjetivo={receta.data.adjetivo}
+              dificultad={receta.data.dificultad}
+              ingredientes={ingredientes}
+              slug={receta.id}
+            />
+          </div>
+        );
+      })}
+    </div>
+
+    <!-- empty state -->
+    <div id="empty-state" class="hidden text-center py-20">
+      <p class="text-[#777770] font-mono text-sm">ningún banger encontrado.</p>
+    </div>
+
+  </div>
+</Layout>
+
+<style>
+  .filter-pill {
+    border-color: #2A2A2A;
+    color: #777770;
+  }
+  .filter-pill:hover {
+    border-color: var(--pill-color, #FFD600);
+    color: var(--pill-color, #F0EDD8);
+  }
+  .filter-pill.pill-active {
+    background-color: var(--pill-color, #FFD600);
+    border-color: var(--pill-color, #FFD600);
+    color: #0D0D0D;
+    font-weight: 700;
+  }
+</style>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const grid = document.getElementById('recipe-grid');
+    if (!grid || grid.dataset.bound) return;
+    grid.dataset.bound = '1';
+
+    let activeFilter = 'todo';
+    let searchQuery = '';
+
+    const pills = document.querySelectorAll<HTMLButtonElement>('.filter-pill');
+    const items = document.querySelectorAll<HTMLElement>('.recipe-item');
+    const searchInput = document.getElementById('search-input') as HTMLInputElement | null;
+    const emptyState = document.getElementById('empty-state');
+
+    function applyFilters() {
+      let visible = 0;
+      items.forEach(item => {
+        const tipo = item.dataset.tipo ?? '';
+        const search = item.dataset.search ?? '';
+        const matchesTipo = activeFilter === 'todo' || tipo === activeFilter;
+        const matchesSearch = search.includes(searchQuery);
+        const show = matchesTipo && matchesSearch;
+        item.style.display = show ? '' : 'none';
+        if (show) visible++;
+      });
+      if (emptyState) emptyState.style.display = visible === 0 ? 'block' : 'none';
+    }
+
+    pills.forEach(pill => {
+      pill.addEventListener('click', () => {
+        activeFilter = pill.dataset.tipo ?? 'todo';
+        pills.forEach(p => p.classList.toggle('pill-active', p.dataset.tipo === activeFilter));
+        applyFilters();
+      });
+    });
+
+    if (searchInput) {
+      searchInput.addEventListener('input', () => {
+        searchQuery = searchInput.value.toLowerCase();
+        applyFilters();
+      });
+    }
+
+    const bangerBtn = document.getElementById('banger-btn') as HTMLButtonElement | null;
+    if (bangerBtn && bangerBtn.dataset.slugs && !bangerBtn.dataset.bound) {
+      bangerBtn.dataset.bound = '1';
+      const slugs: string[] = JSON.parse(bangerBtn.dataset.slugs);
+      bangerBtn.addEventListener('click', () => {
+        if (!slugs.length) return;
+        const slug = slugs[Math.floor(Math.random() * slugs.length)];
+        window.location.href = `/receta/${slug}`;
+      });
+    }
+  });
+</script>

@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+@theme {
+  --color-banger: #FFD600;
+  --color-blue: #4A9EF4;
+  --color-dark: #0D0D0D;
+  --color-card: #161616;
+  --color-border: #2A2A2A;
+  --color-text: #F0EDD8;
+  --color-muted: #777770;
+
+  --font-heading: 'Space Grotesk', system-ui, sans-serif;
+  --font-mono: 'Space Mono', 'Courier New', monospace;
+}
+
+@layer base {
+  html {
+    background-color: #0D0D0D;
+    color: #F0EDD8;
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background-color: #FFD600;
+    color: #0D0D0D;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #0D0D0D;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #2A2A2A;
+    border-radius: 3px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #FFD600;
+  }
+}
+
+@keyframes spin-vinyl {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+.vinyl-spinning {
+  animation: spin-vinyl 5s linear infinite;
+}
+
+.vinyl-paused {
+  animation-play-state: paused;
+}

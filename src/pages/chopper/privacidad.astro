@@ -1,0 +1,98 @@
+---
+import ChopperLayout from '../../layouts/ChopperLayout.astro';
+---
+
+<ChopperLayout title="Política de privacidad" description="Política de privacidad de ChoPPer. Resumen: ningún dato sale de tu dispositivo.">
+  <article class="max-w-2xl mx-auto px-6 py-14">
+    <h1 class="font-bold text-3xl text-[#F0EDD8] mb-2">Política de privacidad de ChoPPer</h1>
+    <p class="font-mono text-xs text-[#777770] mb-10">Última actualización: 2 de junio de 2026</p>
+
+    <div class="chopper-prose">
+      <p>
+        ChoPPer ("la app") es una aplicación independiente de edición de vídeo.
+        Esta política explica qué datos trata la app. Resumen:
+        <strong>ninguno sale de tu dispositivo.</strong>
+      </p>
+
+      <h2>Datos que recogemos</h2>
+      <p>
+        <strong>Ninguno.</strong> ChoPPer no recopila, almacena ni transmite datos
+        personales. No tenemos servidores que reciban información tuya.
+      </p>
+
+      <h2>Tus vídeos</h2>
+      <ul>
+        <li>Los vídeos que seleccionas se procesan <strong>íntegramente en tu dispositivo</strong>.</li>
+        <li>ChoPPer <strong>no sube</strong> tus vídeos a internet ni a ningún servicio en la nube.</li>
+        <li>La app <strong>no solicita permiso de acceso a internet</strong>, por lo que técnicamente no puede enviar tus vídeos a ningún sitio.</li>
+        <li>El vídeo resultante se guarda únicamente donde tú decides (almacenamiento del dispositivo / galería).</li>
+      </ul>
+
+      <h2>Permisos</h2>
+      <ul>
+        <li>En Android 9 y anteriores, la app pide permiso de almacenamiento solo para guardar el vídeo editado en tu galería. En versiones más recientes ni siquiera es necesario.</li>
+        <li>ChoPPer accede a los vídeos que tú eliges explícitamente a través del selector del sistema o de la función "Compartir".</li>
+      </ul>
+
+      <h2>Terceros</h2>
+      <p>
+        La app no integra SDKs de analítica, publicidad ni seguimiento.
+        No se comparte información con terceros.
+      </p>
+
+      <h2>Menores</h2>
+      <p>
+        La app no está dirigida a recopilar datos de nadie, incluidos menores,
+        porque no recopila datos.
+      </p>
+
+      <h2>Cambios en esta política</h2>
+      <p>
+        Si la app cambia su tratamiento de datos en el futuro, esta política se
+        actualizará y se reflejará en la fecha de arriba.
+      </p>
+
+      <h2>Contacto</h2>
+      <p>
+        Para cualquier duda sobre privacidad:
+        <strong>mariogaldamezenmake@gmail.com</strong>
+      </p>
+    </div>
+  </article>
+</ChopperLayout>
+
+<style>
+  .chopper-prose h2 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #F0EDD8;
+    margin-top: 2rem;
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid #2A2A2A;
+  }
+  .chopper-prose p {
+    font-size: 0.9rem;
+    line-height: 1.7;
+    color: #C8C4B0;
+    margin-top: 0.75rem;
+  }
+  .chopper-prose strong {
+    color: #F0EDD8;
+  }
+  .chopper-prose ul {
+    list-style: none;
+    padding: 0;
+    margin: 0.75rem 0 0;
+  }
+  .chopper-prose ul li {
+    font-size: 0.9rem;
+    line-height: 1.7;
+    color: #C8C4B0;
+    padding: 0.35rem 0;
+  }
+  .chopper-prose ul li::before {
+    content: '— ';
+    color: #1FB89B;
+  }
+</style>

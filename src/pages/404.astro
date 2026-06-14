@@ -1,0 +1,50 @@
+---
+import Layout from '../layouts/Layout.astro';
+import VinylSpinner from '../components/VinylSpinner.astro';
+import { getCollection } from 'astro:content';
+
+const recetas = (await getCollection('recetas')).filter(r => !r.data.draft);
+const slugs = recetas.map(r => r.id);
+---
+
+<Layout title="404" description="Este banger no existe.">
+  <section class="min-h-[70vh] flex flex-col items-center justify-center gap-8 px-6 py-16 text-center">
+    <div class="opacity-60">
+      <VinylSpinner size={180} />
+    </div>
+    <div>
+      <p class="font-mono text-[#FFD600] text-sm uppercase tracking-widest mb-3">404</p>
+      <h1 class="font-bold text-4xl text-[#F0EDD8] mb-3">Este banger no existe.</h1>
+      <p class="text-[#777770] font-mono text-sm">Se habrá quemado. Pasa estas cosas.</p>
+    </div>
+    <div class="flex flex-col sm:flex-row gap-4">
+      <button
+        id="banger-btn"
+        data-slugs={JSON.stringify(slugs)}
+        class="bg-[#FFD600] text-[#0D0D0D] font-bold px-8 py-3.5 text-sm uppercase tracking-widest hover:bg-[#F5C800] active:scale-95 transition-all cursor-pointer rounded-sm"
+      >
+        Dame un banger de verdad →
+      </button>
+      <a
+        href="/"
+        class="border border-[#2A2A2A] text-[#F0EDD8] font-mono px-8 py-3.5 text-sm hover:border-[#FFD600]/40 hover:text-[#FFD600] transition-all text-center rounded-sm"
+      >
+        volver a inicio
+      </a>
+    </div>
+  </section>
+</Layout>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const btn = document.getElementById('banger-btn') as HTMLButtonElement | null;
+    if (!btn || !btn.dataset.slugs || btn.dataset.bound) return;
+    btn.dataset.bound = '1';
+    const slugs: string[] = JSON.parse(btn.dataset.slugs);
+    btn.addEventListener('click', () => {
+      if (!slugs.length) return;
+      const slug = slugs[Math.floor(Math.random() * slugs.length)];
+      window.location.href = `/receta/${slug}`;
+    });
+  });
+</script>

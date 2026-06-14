@@ -1,0 +1,43 @@
+---
+import ChopperLayout from '../../layouts/ChopperLayout.astro';
+---
+
+<ChopperLayout title="Corta los tramos muertos de tus vídeos">
+  <section class="max-w-3xl mx-auto px-6 py-20 text-center">
+    <p class="font-mono text-xs uppercase tracking-widest text-[#777770] mb-6">
+      app android · próximamente en google play
+    </p>
+    <h1 class="font-bold text-5xl sm:text-6xl text-[#F0EDD8] leading-tight mb-6">
+      Tus vídeos,<br/>
+      <span class="text-[#FF6D3B]">sin tramos</span>
+      <span class="text-[#1FB89B]">muertos</span>.
+    </h1>
+    <p class="text-[#C8C4B0] font-mono text-sm leading-relaxed max-w-md mx-auto mb-12">
+      Selecciona tus clips, pulsa "Editar" y ChoPPer detecta el movimiento,
+      recorta las partes en las que no pasa nada y lo une todo en un solo vídeo.
+      Sin línea de tiempo. Sin curva de aprendizaje.
+    </p>
+
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-left mb-12">
+      <div class="border border-[#2A2A2A] rounded-sm p-5">
+        <p class="text-[#FF6D3B] font-mono text-xs uppercase tracking-widest mb-2">automático</p>
+        <p class="text-[#C8C4B0] text-sm leading-relaxed">El detector de movimiento marca la acción y descarta lo muerto. Tú solo ajustas dos controles.</p>
+      </div>
+      <div class="border border-[#2A2A2A] rounded-sm p-5">
+        <p class="text-[#1FB89B] font-mono text-xs uppercase tracking-widest mb-2">privado</p>
+        <p class="text-[#C8C4B0] text-sm leading-relaxed">Todo se procesa en tu móvil. La app ni siquiera pide permiso de internet.</p>
+      </div>
+      <div class="border border-[#2A2A2A] rounded-sm p-5">
+        <p class="text-[#F0EDD8] font-mono text-xs uppercase tracking-widest mb-2">con calidad</p>
+        <p class="text-[#C8C4B0] text-sm leading-relaxed">Mantiene la resolución original. Con o sin audio, tú eliges.</p>
+      </div>
+    </div>
+
+    <a
+      href="/chopper/privacidad"
+      class="text-[#777770] hover:text-[#F0EDD8] font-mono text-xs transition-colors"
+    >
+      política de privacidad →
+    </a>
+  </section>
+</ChopperLayout>
